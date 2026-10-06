@@ -17,7 +17,7 @@ public class RobotsTxtPluginMenuProvider : IMenuProvider
 
     public IEnumerable<MenuItem> GetMenuItems()
     {
-        var moduleType = GetType();
+        var moduleType = typeof(RobotsAdminController);
 
         yield return new UrlMenuItem(_localizationService.GetString("/davidhome/dhopvirtualtext/robotstxt/menu", "Robots.txt"), "/global/cms/dhopvirtualtext/robotstxt",
             Paths.ToResource(moduleType, $"RobotsAdmin/{nameof(RobotsAdminController.Index)}"))

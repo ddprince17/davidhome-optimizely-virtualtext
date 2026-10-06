@@ -1,7 +1,6 @@
-﻿@using DavidHome.Optimizely.VirtualText.Models
+@using DavidHome.Optimizely.VirtualText.Models
 @using System.Text.Json
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
-@using EPiServer.Shell
 @model VirtualTextIndexViewModel
 
 @{
@@ -27,9 +26,9 @@
     });
 }
 
-<link rel="stylesheet" href="@Paths.ToClientResource(thisType, "virtualtext-app.css")"/>
+<link rel="stylesheet" href="@ModuleService.GetClientResourcePath(thisType, "virtualtext-app.css")"/>
 
 <script type="application/json" id="vt-bootstrap">@Html.Raw(bootstrapJson)</script>
 <vt-app data-bootstrap-id="vt-bootstrap"></vt-app>
 
-<script src="@Paths.ToClientResource(thisType, "virtualtext-app.js")"></script>
+<script src="@ModuleService.GetClientResourcePath(thisType, "virtualtext-app.js")"></script>

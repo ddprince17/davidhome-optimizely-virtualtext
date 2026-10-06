@@ -1,29 +1,30 @@
 using DavidHome.Optimizely.VirtualText.Contracts;
 using DavidHome.Optimizely.VirtualText.Models;
-using EPiServer.Web;
-using EPiServer.Web.Routing.Matching;
 using Microsoft.AspNetCore.Mvc;
 
 // ReSharper disable DuplicatedSequentialIfBodies
 
 namespace DavidHome.Optimizely.VirtualText.Core.Controllers;
 
-public class VirtualTextController : Controller, IRenderTemplate<VirtualTextRoutedData>
+public class VirtualTextController : Controller
 {
+    private readonly IVirtualTextCmsIntegration _cms;
     private readonly IVirtualFileContentService _fileContentService;
     private readonly IEnumerable<IVirtualFileContentManipulator> _contentManipulators;
 
     public VirtualTextController(
+        IVirtualTextCmsIntegration cms,
         IVirtualFileContentService fileContentService,
         IEnumerable<IVirtualFileContentManipulator> contentManipulators)
     {
+        _cms = cms;
         _fileContentService = fileContentService;
         _contentManipulators = contentManipulators;
     }
 
     public async Task<IActionResult> Index()
     {
-        if (HttpContext.Features.Get<IContentRouteFeature>()?.RoutedContentData.PartialRoutedObject is not VirtualTextRoutedData virtualTextRoutedData)
+        if (_cms.GetRoutedData(HttpContext) is not VirtualTextRoutedData virtualTextRoutedData)
         {
             return NotFound();
         }

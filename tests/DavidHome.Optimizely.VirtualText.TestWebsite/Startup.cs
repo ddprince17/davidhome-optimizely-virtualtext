@@ -32,10 +32,10 @@ public class Startup
             .AddCmsAspNetIdentity<ApplicationUser>()
             .AddCms()
             .AddAlloy()
-            .AddDavidHomeVirtualText(_configuration)
+            .AddDavidHomeVirtualTextCms13(_configuration)
             .AddAzureTableLocation(_configuration.GetSection("ConnectionStrings:EPiServerAzureBlobs"))
             .AddAzureBlobContent(_configuration.GetSection("ConnectionStrings:EPiServerAzureBlobs"))
-            .AddRobotsTxtExtension(_configuration)
+            .AddRobotsTxtCms13Extension(_configuration)
             .AddAzureTableRobotsTxtStorage(_configuration.GetSection("ConnectionStrings:EPiServerAzureBlobs")).Services
             .AddAdminUserRegistration()
             .AddEmbeddedLocalization<Startup>()

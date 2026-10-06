@@ -4,8 +4,7 @@ using DavidHome.Optimizely.VirtualText.Contracts;
 using DavidHome.Optimizely.VirtualText.Models;
 using DavidHome.Optimizely.VirtualText.Plugin;
 using DavidHome.Optimizely.VirtualText.Routing;
-using EPiServer.Applications;
-using EPiServer.Security;
+using DavidHome.Optimizely.VirtualText.UI;
 using Microsoft.AspNetCore.Mvc;
 
 namespace DavidHome.Optimizely.VirtualText.Controllers;
@@ -16,18 +15,18 @@ public class DefaultController : Controller
 {
     private readonly IVirtualFileLocationService _fileLocationService;
     private readonly IVirtualFileContentService _fileContentService;
-    private readonly IApplicationRepository _applicationRepository;
-    private readonly PermissionService _permissionService;
+    private readonly IVirtualTextSiteService _siteService;
+    private readonly IVirtualTextPermissionService _permissionService;
     private readonly IVirtualFileBridgeService _fileBridgeService;
 
     [ViewData] public string? Title { get; set; }
 
-    public DefaultController(IVirtualFileLocationService fileLocationService, IVirtualFileContentService fileContentService, IApplicationRepository applicationRepository,
-        PermissionService permissionService, IVirtualFileBridgeService fileBridgeService)
+    public DefaultController(IVirtualFileLocationService fileLocationService, IVirtualFileContentService fileContentService, IVirtualTextSiteService siteService,
+        IVirtualTextPermissionService permissionService, IVirtualFileBridgeService fileBridgeService)
     {
         _fileLocationService = fileLocationService;
         _fileContentService = fileContentService;
-        _applicationRepository = applicationRepository;
+        _siteService = siteService;
         _permissionService = permissionService;
         _fileBridgeService = fileBridgeService;
     }
@@ -46,7 +45,7 @@ public class DefaultController : Controller
                 .ThenBy(file => file.SiteName, StringComparer.OrdinalIgnoreCase)
                 .ToArray(),
             Sites = sites,
-            CanEdit = _permissionService.IsPermitted(User, PluginPermissions.EditSettings)
+            CanEdit = _permissionService.IsPermitted(User, PluginPermissions.GroupName, PluginPermissions.EditPermissionsName)
         };
 
         return View(model);
@@ -62,7 +61,7 @@ public class DefaultController : Controller
         {
             Items = [],
             Sites = sites,
-            CanEdit = _permissionService.IsPermitted(User, PluginPermissions.EditSettings)
+            CanEdit = _permissionService.IsPermitted(User, PluginPermissions.GroupName, PluginPermissions.EditPermissionsName)
         };
 
         return View(model);
@@ -109,7 +108,7 @@ public class DefaultController : Controller
             };
         }
 
-        var siteName = _applicationRepository.Get(normalizedSiteId)?.DisplayName;
+        var siteName = _siteService.Get(normalizedSiteId)?.Name;
         var isUnknown = string.IsNullOrEmpty(siteName);
         return new VirtualTextImportItem
         {
@@ -175,18 +174,17 @@ public class DefaultController : Controller
             Hosts = []
         };
 
-        foreach (var site in _applicationRepository.List().OrderBy(site => site.Name))
+        foreach (var site in _siteService.List())
         {
-            var hosts = (site as IRoutableApplication)?.Hosts
-                .Select(host => host.Authority)
+            var hosts = site.Hosts
                 .Where(host => !string.IsNullOrWhiteSpace(host))
                 .Distinct(StringComparer.OrdinalIgnoreCase)
                 .ToArray();
 
             yield return new VirtualTextSiteOption
             {
-                SiteId = site.Name,
-                Name = site.DisplayName,
+                SiteId = site.Id,
+                Name = site.Name,
                 Hosts = hosts ?? []
             };
         }

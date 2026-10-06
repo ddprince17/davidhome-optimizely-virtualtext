@@ -53,16 +53,21 @@ build_backend:
   artifacts:
     paths:
       - $ARTIFACTS_LOCATION/**/*.nupkg
+      - TestResults/*.trx
     reports:
       dotenv: gitversion.properties
+    when: always
+    expire_in: 1 week
   before_script:
     - rm -rf $ARTIFACTS_LOCATION
   script:
-    - dotnet tool install GitVersion.Tool -g
+    - dotnet tool install GitVersion.Tool -g --version 6.5.1
     - "export PATH=\"$PATH:/root/.dotnet/tools\""
     - dotnet-gitversion /output buildserver
     - dotnet restore --locked-mode --packages $NUPKG_LOCATION
-    - dotnet pack --packages $NUPKG_LOCATION -o $ARTIFACTS_LOCATION -c Release
+    - dotnet build DavidHome.Optimizely.VirtualText.sln --no-restore -c Release
+    - dotnet test tests/DavidHome.Optimizely.VirtualText.Tests/DavidHome.Optimizely.VirtualText.Tests.csproj --no-build --no-restore -c Release --logger "trx;LogFilePrefix=cms-adapters" --results-directory TestResults
+    - dotnet pack DavidHome.Optimizely.VirtualText.sln --no-build --no-restore -o $ARTIFACTS_LOCATION -c Release
   
 deploy:
   stage: deploy

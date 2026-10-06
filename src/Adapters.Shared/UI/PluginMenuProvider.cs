@@ -1,4 +1,4 @@
-﻿using DavidHome.Optimizely.VirtualText.Controllers;
+using DavidHome.Optimizely.VirtualText.Controllers;
 using EPiServer.Framework.Localization;
 using EPiServer.Shell;
 using EPiServer.Shell.Navigation;
@@ -17,7 +17,7 @@ public class PluginMenuProvider : IMenuProvider
 
     public IEnumerable<MenuItem> GetMenuItems()
     {
-        var moduleType = GetType();
+        var moduleType = typeof(DefaultController);
         
         yield return new UrlMenuItem(_localizationService.GetString("/davidhome/dhopvirtualtext/gadget/title", "Virtual Text Editor"), "/global/cms/dhopvirtualtext",
             Paths.ToResource(moduleType, $"Default/{nameof(DefaultController.Index)}"))

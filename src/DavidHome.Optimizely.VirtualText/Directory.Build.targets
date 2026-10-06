@@ -13,8 +13,9 @@
 
   <!-- Create the zip ONCE and incrementally -->
   <Target Name="CreateCmsAddOnZip"
+          DependsOnTargets="GetVersion"
           Inputs="$(ProjectDir)module.config;@(ClientResources)"
-          Outputs="$(ZipOutputFile)">
+          Outputs="$(ZipOutputFile);$(BaseIntermediateOutputPath)cms-addon-$(PackageVersion).stamp">
 
     <Message Importance="High"
              Text="Running CreateCmsAddOnZip once: IsCrossTargetingBuild=$(IsCrossTargetingBuild)  TF=$(TargetFramework)  TFMs=$(TargetFrameworks)  Zip=$(ZipOutputFile)"/>
@@ -34,6 +35,8 @@
     <ZipDirectory SourceDirectory="$(TmpOutDir)\content"
                   DestinationFile="$(ZipOutputFile)"
                   Overwrite="true"/>
+
+    <Touch Files="$(BaseIntermediateOutputPath)cms-addon-$(PackageVersion).stamp" AlwaysCreate="true" />
 
     <!-- Cleanup -->
     <RemoveDir Directories="$(TmpOutDir)"/>

@@ -10,8 +10,9 @@
           Condition="'$(IsCrossTargetingBuild)' == 'true'"/>
 
   <Target Name="CreateCmsAddOnZip"
+          DependsOnTargets="GetVersion"
           Inputs="$(ProjectDir)module.config;@(ClientResources)"
-          Outputs="$(ZipOutputFile)">
+          Outputs="$(ZipOutputFile);$(BaseIntermediateOutputPath)cms-addon-$(PackageVersion).stamp">
 
     <Message Importance="High"
              Text="Running CreateCmsAddOnZip once: IsCrossTargetingBuild=$(IsCrossTargetingBuild)  TF=$(TargetFramework)  TFMs=$(TargetFrameworks)  Zip=$(ZipOutputFile)"/>

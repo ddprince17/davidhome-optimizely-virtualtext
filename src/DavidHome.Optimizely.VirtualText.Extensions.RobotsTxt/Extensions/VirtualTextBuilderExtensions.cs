@@ -1,6 +1,7 @@
 using DavidHome.Optimizely.VirtualText.Contracts;
 using DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.Core.Models;
-using EPiServer.Shell.Modules;
+using DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.Controllers;
+using DavidHome.Optimizely.VirtualText.UI;
 using Microsoft.Extensions.Configuration;
 
 // ReSharper disable CheckNamespace
@@ -9,7 +10,6 @@ namespace Microsoft.Extensions.DependencyInjection;
 
 public static class VirtualTextBuilderExtensions
 {
-    private const string ModuleName = "DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt";
     
     extension(IVirtualTextBuilder serviceBuilder)
     {
@@ -21,11 +21,11 @@ public static class VirtualTextBuilderExtensions
             
             serviceBuilder.Services
                 .Configure<RobotsTxtVirtualTextOptions>(configSection)
-                .Configure<ProtectedModuleOptions>(options =>
+                .Configure<VirtualTextUiOptions>(options =>
                 {
-                    if (!options.Items.Any(item => item.Name.Equals(ModuleName, StringComparison.OrdinalIgnoreCase)))
+                    if (!options.Modules.Contains(typeof(RobotsAdminController)))
                     {
-                        options.Items.Add(new ModuleDetails { Name = ModuleName });
+                        options.Modules.Add(typeof(RobotsAdminController));
                     }
                 });
 

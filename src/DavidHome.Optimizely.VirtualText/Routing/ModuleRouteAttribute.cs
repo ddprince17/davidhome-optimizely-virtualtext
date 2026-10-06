@@ -1,4 +1,3 @@
-﻿using EPiServer.Shell;
 using Microsoft.AspNetCore.Mvc.Routing;
 
 // ReSharper disable ReplaceWithFieldKeyword
@@ -15,7 +14,8 @@ public class ModuleRouteAttribute : Attribute, IRouteTemplateProvider
         _moduleType = moduleType ?? throw new ArgumentNullException(nameof(moduleType));
     }
 
-    public string Template => Paths.ToResource(_moduleType, "{controller}/{action}/{id?}");
+    public Type ModuleType => _moduleType;
+    public string Template => "{controller}/{action}/{id?}";
     public int? Order { get; set; } = 0;
     public string? Name => _moduleType.Assembly.GetName().Name;
 }

@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks></TargetFrameworks>
+        <TargetFramework>net8.0</TargetFramework>
+        <DefineConstants>$(DefineConstants);CMS12</DefineConstants>
+        <Title>DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS12</Title>
+        <Description>CMS 12 integration. Install the adapter matching your CMS major version.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <Compile Include="../Adapters.RobotsTxt.Shared/**/*.cs" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <ProjectReference Include="../DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt/DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.csproj" />
+        <ProjectReference Include="../DavidHome.Optimizely.VirtualText.CMS12/DavidHome.Optimizely.VirtualText.CMS12.csproj" />
+
+        <PackageReference Include="GitVersion.MsBuild" PrivateAssets="all" />
+    </ItemGroup>
+    <ItemGroup><InternalsVisibleTo Include="DavidHome.Optimizely.VirtualText.Tests" /></ItemGroup>
+</Project>

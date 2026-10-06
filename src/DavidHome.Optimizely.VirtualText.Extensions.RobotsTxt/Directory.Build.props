@@ -16,7 +16,7 @@
         </Content>
         <Content Include="msbuild\CopyZipFiles.targets" >
             <Pack>true</Pack>
-            <PackagePath>build\$(MSBuildProjectName).targets</PackagePath>
+            <PackagePath>buildTransitive\$(MSBuildProjectName).targets</PackagePath>
         </Content>
     </ItemGroup>
 </Project>
