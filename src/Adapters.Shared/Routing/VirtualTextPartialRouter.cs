@@ -16,7 +16,11 @@ public sealed class VirtualTextPartialRouter(IServiceScopeFactory scopes, IHttpC
         using var siteScope = scopes.CreateScope();
         var sites = siteScope.ServiceProvider.GetRequiredService<VirtualTextCmsSiteService>();
         var start = sites.GetStartPageByContent(content.ContentLink);
-        if (ContentReference.IsNullOrEmpty(start) || !start!.CompareToIgnoreWorkID(content.ContentLink)) return null;
+        if (ContentReference.IsNullOrEmpty(start) || !start!.CompareToIgnoreWorkID(content.ContentLink))
+        {
+            return null;
+        }
+
         var id = sites.GetIdByContent(content.ContentLink);
         var request = contexts.HttpContext;
         var path = context.RemainingSegments.ToString();
@@ -26,13 +30,21 @@ public sealed class VirtualTextPartialRouter(IServiceScopeFactory scopes, IHttpC
             return await scope.ServiceProvider.GetRequiredService<VirtualTextFileResolver>().ResolveAsync(path, id,
                 request?.Request.Host.Value, request?.RequestAborted ?? CancellationToken.None).ConfigureAwait(false);
         }).GetAwaiter().GetResult();
-        if (data is not null) context.RemainingSegments = ReadOnlyMemory<char>.Empty;
+        if (data is not null)
+        {
+            context.RemainingSegments = ReadOnlyMemory<char>.Empty;
+        }
+
         return data;
     }
 
     public PartialRouteData? GetPartialVirtualPath(VirtualTextRoutedData content, UrlGeneratorContext context)
     {
-        if (string.IsNullOrWhiteSpace(content.SiteId) || string.IsNullOrEmpty(content.FileLocation?.VirtualPath)) return null;
+        if (string.IsNullOrWhiteSpace(content.SiteId) || string.IsNullOrEmpty(content.FileLocation?.VirtualPath))
+        {
+            return null;
+        }
+
         using var scope = scopes.CreateScope();
         var start = scope.ServiceProvider.GetRequiredService<VirtualTextCmsSiteService>().GetStartPage(content.SiteId);
         return ContentReference.IsNullOrEmpty(start) ? null : new PartialRouteData { BasePathRoot = start, PartialVirtualPath = content.FileLocation.VirtualPath };

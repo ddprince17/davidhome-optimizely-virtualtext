@@ -28,7 +28,10 @@ public class Startup
         }
 
         services
-            .Configure<DataAccessOptions>(options => { options.UpdateDatabaseCompatibilityLevel = true; })
+            .Configure<DataAccessOptions>(options =>
+            {
+                options.UpdateDatabaseCompatibilityLevel = true;
+            })
             .AddCmsAspNetIdentity<ApplicationUser>()
             .AddCms()
             .AddAlloy()
@@ -74,6 +77,9 @@ public class Startup
         app.UseAuthentication();
         app.UseAuthorization();
 
-        app.UseEndpoints(endpoints => { endpoints.MapContent(); });
+        app.UseEndpoints(endpoints =>
+        {
+            endpoints.MapContent();
+        });
     }
 }

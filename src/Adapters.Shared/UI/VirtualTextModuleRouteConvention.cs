@@ -13,14 +13,21 @@ internal sealed class VirtualTextModuleRouteConvention(IVirtualTextModuleService
         foreach (var controller in application.Controllers)
         {
             ApplyRoutes(controller.Selectors, controller.Attributes.OfType<ModuleRouteAttribute>());
-            foreach (var action in controller.Actions) ApplyRoutes(action.Selectors, action.Attributes.OfType<ModuleRouteAttribute>());
+            foreach (var action in controller.Actions)
+            {
+                ApplyRoutes(action.Selectors, action.Attributes.OfType<ModuleRouteAttribute>());
+            }
         }
     }
 
     private void ApplyRoutes(IList<SelectorModel> selectors, IEnumerable<ModuleRouteAttribute> attributes)
     {
         var routes = attributes.ToArray();
-        if (routes.Length == 0) return;
+        if (routes.Length == 0)
+        {
+            return;
+        }
+
         var templates = selectors.ToArray();
         selectors.Clear();
         foreach (var route in routes)

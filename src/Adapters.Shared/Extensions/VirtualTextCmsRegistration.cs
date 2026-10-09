@@ -25,7 +25,12 @@ internal static class VirtualTextCmsRegistration
         services.AddOptions<ProtectedModuleOptions>().Configure<IOptions<VirtualTextUiOptions>>((native, options) =>
         {
             foreach (var name in options.Value.Modules.Select(type => type.Assembly.GetName().Name!).Distinct())
-                if (!native.Items.Any(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase))) native.Items.Add(new ModuleDetails { Name = name });
+            {
+                if (!native.Items.Any(item => item.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
+                {
+                    native.Items.Add(new ModuleDetails { Name = name });
+                }
+            }
         });
         services.AddOptions<MvcOptions>().Configure<IVirtualTextModuleService>((options, modules) => options.Conventions.Add(new VirtualTextModuleRouteConvention(modules)));
         services.AddControllersWithViews();

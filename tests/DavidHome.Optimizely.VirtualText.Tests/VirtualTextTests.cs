@@ -129,7 +129,9 @@ public class VirtualTextTests
     public void RoutingPipelineArgumentsMatchTheNativeCmsConstructors()
     {
         foreach (var step in VirtualTextRoutingPipeline.Create())
+        {
             Assert.IsNotNull(ActivatorUtilities.CreateFactory(step.Type, step.CustomArguments?.Select(value => value.GetType()).ToArray() ?? []));
+        }
     }
 
     [TestMethod]
@@ -220,7 +222,11 @@ public class VirtualTextTests
         services.AddSingleton(parts).AddSingleton(templates).AddSingleton(routes).AddSingleton(pipelines);
         services.AddHttpContextAccessor();
         services.AddSingleton<VirtualTextPartialRouter>();
-        if (waitForCms) services.AddSingleton(engine);
+        if (waitForCms)
+        {
+            services.AddSingleton(engine);
+        }
+
         using var provider = services.BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true });
         var options = new VirtualTextUiOptions();
         options.Modules.Add(typeof(DefaultController));
@@ -236,7 +242,10 @@ public class VirtualTextTests
         Assert.AreEqual(1, pipelines.All.Count(pipeline => pipeline.Name == "VirtualTextRoute"));
         Assert.AreEqual(1, routes.GetIncomingRouters(typeof(PageData)).Count());
         foreach (var type in new[] { typeof(DefaultController), typeof(RobotsAdminController), typeof(VirtualTextCmsController) })
+        {
             Assert.AreEqual(1, parts.ApplicationParts.OfType<AssemblyPart>().Count(part => part.Assembly == type.Assembly));
+        }
+
         Assert.IsTrue(parts.ApplicationParts.OfType<CompiledRazorAssemblyPart>().Any());
         templates.Received(1).AddTemplates(typeof(VirtualTextRoutedData), Arg.Is<TemplateModel[]>(models =>
             models.Length == 1 && models[0].TemplateType == typeof(VirtualTextCmsController) && models[0].AvailableWithoutTag));
@@ -247,7 +256,9 @@ public class VirtualTextTests
     {
         foreach (var assembly in new[] { typeof(IVirtualFileLocationService).Assembly, typeof(VirtualTextFileResolver).Assembly,
             typeof(VirtualTextRoutedData).Assembly, typeof(DefaultController).Assembly, typeof(RobotsAdminController).Assembly })
+        {
             Assert.IsFalse(assembly.GetReferencedAssemblies().Any(reference => reference.Name!.StartsWith("EPiServer", StringComparison.Ordinal)));
+        }
     }
 
     private static VirtualFileLocation Location(string path, string? site, string? host) => new() { VirtualPath = path, SiteId = site, HostName = host };
@@ -299,7 +310,12 @@ public class VirtualTextTests
             Site.EntryPoint = new(id);
 #endif
         }
-        public void Dispose() { Provider.Dispose(); _cancellation.Dispose(); Http.HttpContext = null; }
+        public void Dispose()
+        {
+            Provider.Dispose();
+            _cancellation.Dispose();
+            Http.HttpContext = null;
+        }
     }
 
     private sealed class Locations(string siteId, bool found) : IVirtualFileLocationService, IAsyncDisposable
@@ -314,6 +330,10 @@ public class VirtualTextTests
         public Task<PagedResult<VirtualFileLocation>> QueryFileLocationsFuzzyAsync(VirtualFileLocationQuery query, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task UpsertFileLocationAsync(VirtualFileLocation location, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task DeleteFileLocationAsync(string virtualPath, string? siteId = null, string? hostName = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
-        public ValueTask DisposeAsync() { Disposed = true; return ValueTask.CompletedTask; }
+        public ValueTask DisposeAsync()
+        {
+            Disposed = true;
+            return ValueTask.CompletedTask;
+        }
     }
 }

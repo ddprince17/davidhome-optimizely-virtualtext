@@ -30,17 +30,32 @@ public sealed class VirtualTextCmsIntegration(IServiceProvider services, IOption
     {
         lock (_gate)
         {
-            if (_initialized) return;
+            if (_initialized)
+            {
+                return;
+            }
+
             var engine = services.GetService<InitializationEngine>();
             if (engine is not null && engine.InitializationState is not (InitializationState.InitializeComplete or InitializationState.WaitingBeginRequest or InitializationState.Initialized))
             {
-                if (!_waiting) { engine.InitComplete += (_, _) => Initialize(); _waiting = true; }
+                if (!_waiting)
+                {
+                    engine.InitComplete += (_, _) => Initialize();
+                    _waiting = true;
+                }
                 return;
             }
             var parts = services.GetRequiredService<ApplicationPartManager>();
             foreach (var assembly in modules.Value.Modules.Select(type => type.Assembly).Append(typeof(VirtualTextCmsController).Assembly).Distinct())
+            {
                 foreach (var part in ApplicationPartFactory.GetApplicationPartFactory(assembly).GetApplicationParts(assembly))
-                    if (!parts.ApplicationParts.Any(existing => existing.GetType() == part.GetType() && existing.Name == part.Name)) parts.ApplicationParts.Add(part);
+                {
+                    if (!parts.ApplicationParts.Any(existing => existing.GetType() == part.GetType() && existing.Name == part.Name))
+                    {
+                        parts.ApplicationParts.Add(part);
+                    }
+                }
+            }
 
             services.GetRequiredService<ITemplateRepository>().AddTemplates(typeof(VirtualTextRoutedData), new TemplateModel
             {

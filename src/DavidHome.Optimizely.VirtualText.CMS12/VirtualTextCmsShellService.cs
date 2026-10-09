@@ -13,14 +13,21 @@ public sealed class VirtualTextCmsShellService : IVirtualTextShellService
         {
             case VirtualTextShellComponent.Navigation:
                 output.TagName = null;
-                if (options.RenderNavigation) output.Content.SetHtmlContent(MenuHelper.CreatePlatformNavigationMenu());
+                if (options.RenderNavigation)
+                {
+                    output.Content.SetHtmlContent(MenuHelper.CreatePlatformNavigationMenu());
+                }
+
                 break;
             case VirtualTextShellComponent.NavigationWrapper:
                 output.TagName = options.RenderNavigation ? "div" : null;
                 if (options.RenderNavigation)
                 {
                     output.Attributes.SetAttribute("class", options.Fullscreen ? "epi-pn-navigation--fullscreen-fixed-adjust" : "epi-pn-navigation--fixed-adjust");
-                    if (options.Style is not null) output.Attributes.SetAttribute("style", options.Style);
+                    if (options.Style is not null)
+                    {
+                        output.Attributes.SetAttribute("style", options.Style);
+                    }
                 }
                 break;
             case VirtualTextShellComponent.Resources:

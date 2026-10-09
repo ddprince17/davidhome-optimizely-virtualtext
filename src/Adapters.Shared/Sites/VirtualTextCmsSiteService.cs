@@ -40,9 +40,16 @@ public sealed class VirtualTextCmsSiteService(NativeRepository repository, Nativ
 
     public static VirtualTextSite? Map(NativeSite? site)
     {
-        if (site is null) return null;
+        if (site is null)
+        {
+            return null;
+        }
 #if CMS12
-        if (site.Id == Guid.Empty) return null;
+        if (site.Id == Guid.Empty)
+        {
+            return null;
+        }
+
         return new(site.Id.ToString("N"), site.Name, site.Hosts.Select(host => host.Name)
 #else
         return new(site.Name, site.DisplayName, (site as IRoutableApplication)?.Hosts.Select(host => host.Authority)
