@@ -142,3 +142,5 @@ dotnet test tests/DavidHome.Optimizely.VirtualText.Tests/DavidHome.Optimizely.Vi
 ```
 
 Run the live Alloy browser suite with `bash tests/browser/run.sh 12` or `bash tests/browser/run.sh 13`. [Host requirements and browser fixtures](docs/cms-adapters.md#running-the-alloy-browser-tests)
+
+For package validation, NuGet credentials and release triggers, see the [GitHub Actions release setup](CONTRIBUTING.md#github-actions-releases).

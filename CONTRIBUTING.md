@@ -8,7 +8,7 @@ Thank you for considering contributing to davidhome-optimizely-virtualtext! We w
 
 2. **Clone your fork**: Clone your forked repository to your local machine using the following command:
     ```sh
-    git clone https://example.com/your-username/davidhome-optimizely-virtualtext.git
+    git clone --origin github https://github.com/your-username/davidhome-optimizely-virtualtext.git
     ```
 
 3. **Create a branch**: Create a new branch for your changes. Use a descriptive name for your branch.
@@ -26,13 +26,23 @@ Thank you for considering contributing to davidhome-optimizely-virtualtext! We w
 
 6. **Push to your fork**: Push your changes to your forked repository.
     ```sh
-    git push origin my-feature-branch
+    git push github my-feature-branch
     ```
 
-7. **Create a Merge Request**: Go to the original repository and create a merge request from your forked repository. Provide a clear description of your changes and why they are necessary.
+7. **Open a pull request** on GitHub describing what changed and why.
 
 ## Code Review Process
 
 - All submissions will be reviewed by the project maintainers.
 - Feedback will be provided, and changes may be requested.
 - Once your changes are approved, they will be merged into the main branch.
+
+## GitHub Actions releases
+
+Pull requests and branch pushes build both production frontends with `npm ci`, restore the locked solution, and build and pack in Release. CI checks the package versions, commit, assembly targets and both protected-module ZIPs. Disposable CMS12 and CMS13 consumers install the adapters from those packages and verify the ZIPs in their published sites. Both unit/MVC suites and both published Alloy browser suites must pass before deployment. Packages, test results and browser diagnostics are retained for seven days.
+
+1. In **Settings → Environments**, create `production`. Add `NUGET_ORG_API_KEY` as an **environment secret**, with nuget.org publish rights for `DavidHome.Optimizely.VirtualText*`. Keep this key exclusively in that environment.
+2. Set production deployment rules to allow all actual repository branches and exclude pull-request refs. Use **Protected branches only** if every branch is protected, or **Selected branches and tags** with branch rules covering the project's names and namespaces. For example, `*` covers top-level branch names and `release/*` covers one level under `release/`. Include each depth used and keep `refs/pull/*/merge` excluded. [GitHub environment rules](https://docs.github.com/en/actions/reference/workflows-and-actions/deployments-and-environments#deployment-branches-and-tags)
+3. Allow the release job's `GITHUB_TOKEN` to write repository contents and create version tags. The workflow requests that permission only for the release job.
+
+Every branch push that passes validation deploys the run's verified package artifact to nuget.org. A retry checks the public nuspecs and resumes with the missing packages. An existing version with different or missing commit provenance stops the deploy. Only a successful default-branch deployment creates a GitHub release at the pushed commit. GitVersion 6.5.1 supplies the bare `MajorMinorPatch` tag and the title `Release <version>`. The release body is the complete `CHANGELOG` from that commit. Tag pushes are ignored.
