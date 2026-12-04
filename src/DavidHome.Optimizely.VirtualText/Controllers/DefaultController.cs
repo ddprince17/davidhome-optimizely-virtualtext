@@ -297,7 +297,7 @@ public class DefaultController : Controller
             return BadRequest("Virtual path is required.");
         }
 
-        var sourceStream = await _fileContentService.GetVirtualFileContentAsync(request.VirtualPath, request.SourceSiteId, request.SourceHostName, cancellationToken);
+        await using var sourceStream = await _fileContentService.GetVirtualFileContentAsync(request.VirtualPath, request.SourceSiteId, request.SourceHostName, cancellationToken);
         if (sourceStream == null)
         {
             return NotFound();

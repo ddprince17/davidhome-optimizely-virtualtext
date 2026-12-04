@@ -70,7 +70,10 @@ public class VirtualFileBridgeService : IVirtualFileBridgeService
         string? targetHostName,
         CancellationToken cancellationToken = default)
     {
-        if (!string.Equals(sourceSiteId ?? string.Empty, targetSiteId ?? string.Empty, StringComparison.OrdinalIgnoreCase))
+        var sourceHost = string.IsNullOrWhiteSpace(sourceSiteId) ? null : sourceHostName;
+        var targetHost = string.IsNullOrWhiteSpace(targetSiteId) ? null : targetHostName;
+        if (!string.Equals(sourceSiteId ?? string.Empty, targetSiteId ?? string.Empty, StringComparison.OrdinalIgnoreCase) ||
+            !string.Equals(sourceHost ?? string.Empty, targetHost ?? string.Empty, StringComparison.OrdinalIgnoreCase))
         {
             await _fileContentService.MoveVirtualFileAsync(
                 virtualPath,
@@ -79,15 +82,13 @@ public class VirtualFileBridgeService : IVirtualFileBridgeService
                 targetSiteId,
                 targetHostName,
                 cancellationToken);
-            var sourceHostNameArg = string.IsNullOrWhiteSpace(sourceSiteId) ? null : sourceHostName;
-            await _fileLocationService.DeleteFileLocationAsync(virtualPath, sourceSiteId, sourceHostNameArg, cancellationToken);
+            await _fileLocationService.DeleteFileLocationAsync(virtualPath, sourceSiteId, sourceHost, cancellationToken);
         }
 
-        var targetHostNameArg = string.IsNullOrWhiteSpace(targetSiteId) ? null : targetHostName;
         await _fileLocationService.UpsertFileLocationAsync(new VirtualFileLocation
         {
             SiteId = targetSiteId,
-            HostName = targetHostNameArg,
+            HostName = targetHost,
             VirtualPath = virtualPath
         }, cancellationToken);
     }

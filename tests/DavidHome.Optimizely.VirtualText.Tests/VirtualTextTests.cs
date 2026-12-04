@@ -26,6 +26,7 @@ using Microsoft.AspNetCore.Mvc.Abstractions;
 using Microsoft.AspNetCore.Mvc.ApplicationModels;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.AspNetCore.Razor.TagHelpers;
 using Microsoft.AspNetCore.Routing;
 using Microsoft.Extensions.Configuration;
@@ -164,13 +165,27 @@ public class VirtualTextTests
     }
 
     [TestMethod]
-    public async Task ShellWrapperUsesTheSelectedCmsLayout()
+    [DataRow(true, false, "epi-pn-navigation--fixed-adjust")]
+    [DataRow(true, true, "epi-pn-navigation--fullscreen-fixed-adjust")]
+    [DataRow(false, true, null)]
+    public async Task ShellWrapperAppliesNavigationOptionsAndPreservesPageContent(bool navigation, bool fullscreen, string? expectedClass)
     {
         var context = new TagHelperContext([], new Dictionary<object, object>(), "wrapper");
         var output = new TagHelperOutput("virtualtext-platform-navigation-wrapper", [], (_, _) => Task.FromResult<TagHelperContent>(new DefaultTagHelperContent().SetContent("content")));
-        await new VirtualTextCmsShellService().ProcessAsync(VirtualTextShellComponent.NavigationWrapper, new DefaultHttpContext(), context, output, new());
-        Assert.AreEqual("div", output.TagName);
-        Assert.IsTrue(output.Attributes.ContainsName("class"));
+        output.Content.SetContent("page content");
+        var helper = new VirtualTextNavigationWrapperTagHelper(new VirtualTextCmsShellService())
+        {
+            ViewContext = new ViewContext { HttpContext = new DefaultHttpContext() },
+            RenderNavigation = navigation, Fullscreen = fullscreen, Style = "width: 100%"
+        };
+        await helper.ProcessAsync(context, output);
+        Assert.AreEqual(navigation ? "div" : null, output.TagName);
+        Assert.AreEqual(expectedClass, output.Attributes["class"]?.Value);
+        Assert.AreEqual("page content", output.Content.GetContent());
+        if (navigation)
+        {
+            Assert.AreEqual("width: 100%", output.Attributes["style"].Value);
+        }
     }
 
 #if CMS12

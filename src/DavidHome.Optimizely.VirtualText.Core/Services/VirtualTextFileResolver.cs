@@ -8,14 +8,40 @@ public sealed class VirtualTextFileResolver(IVirtualFileLocationService location
 {
     public async Task<VirtualTextRoutedData?> ResolveAsync(string path, string? siteId, string? host, CancellationToken cancellationToken = default)
     {
-        var result = await locations.QueryFileLocationsAsync(new VirtualFileLocationQuery { VirtualPaths = [path] }, cancellationToken);
-        var siteLocations = result.Items.Where(location => string.Equals(location.SiteId, siteId, StringComparison.OrdinalIgnoreCase)).ToArray();
-        var chosen = (!string.IsNullOrEmpty(host)
-            ? siteLocations.FirstOrDefault(location => string.Equals(location.HostName, host, StringComparison.OrdinalIgnoreCase))
-                ?? siteLocations.FirstOrDefault(location => location.HostName == "*")
-            : null)
-            ?? siteLocations.FirstOrDefault(location => string.IsNullOrEmpty(location.HostName))
-            ?? result.Items.FirstOrDefault(location => string.IsNullOrEmpty(location.SiteId));
+        var query = new VirtualFileLocationQuery { VirtualPaths = [path] };
+        var hasHost = !string.IsNullOrEmpty(host);
+        VirtualFileLocation? wildcard = null, siteDefault = null, globalDefault = null;
+        PagedResult<VirtualFileLocation> page;
+        do
+        {
+            page = await locations.QueryFileLocationsAsync(query, cancellationToken);
+            foreach (var location in page.Items)
+            {
+                if (string.IsNullOrEmpty(location.SiteId))
+                {
+                    globalDefault ??= location;
+                }
+                if (!string.Equals(location.SiteId, siteId, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+                if (hasHost && string.Equals(location.HostName, host, StringComparison.OrdinalIgnoreCase))
+                {
+                    return new VirtualTextRoutedData { SiteId = siteId, FileLocation = location };
+                }
+                if (location.HostName == "*")
+                {
+                    wildcard ??= location;
+                }
+                if (string.IsNullOrEmpty(location.HostName))
+                {
+                    siteDefault ??= location;
+                }
+            }
+            query = query with { PageNumber = query.PageNumber + 1 };
+        } while (page.HasMore && (hasHost || siteDefault is null));
+
+        var chosen = (hasHost ? wildcard : null) ?? siteDefault ?? globalDefault;
         return chosen is null ? null : new VirtualTextRoutedData { SiteId = siteId, FileLocation = chosen };
     }
 }
