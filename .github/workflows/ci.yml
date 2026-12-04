@@ -172,6 +172,9 @@ jobs:
     needs: [build, browser]
     runs-on: ubuntu-24.04
     environment: production
+    permissions:
+      contents: read
+      id-token: write
     outputs:
       release_tag: ${{ steps.publish.outputs.release_tag }}
     steps:
@@ -186,11 +189,16 @@ jobs:
         with:
           artifact-ids: ${{ needs.build.outputs.package_artifact }}
           path: packages
+      - name: Sign in to nuget.org with GitHub OIDC
+        id: nuget
+        uses: NuGet/login@8d196754b4036150537f80ac539e15c2f1028841 # v1.2.0
+        with:
+          user: ddprince
       - name: Push every verified package
         id: publish
         env:
           VERSION: ${{ needs.build.outputs.package_version }}
-          NUGET_ORG_API_KEY: ${{ secrets.NUGET_ORG_API_KEY }}
+          NUGET_API_KEY: ${{ steps.nuget.outputs.NUGET_API_KEY }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
           RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
         run: |

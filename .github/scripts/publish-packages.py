@@ -2,6 +2,7 @@
 
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import time
@@ -31,10 +32,13 @@ def is_published(package_id, version, commit):
 
 
 def publish(directory, version, commit, api_key):
+    release = re.fullmatch(r"refs/heads/release/([0-9]+\.[0-9]+\.[0-9]+)", os.environ["GITHUB_REF"])
+    if release and not re.fullmatch(rf"{re.escape(release[1])}-beta\.[0-9]+", version):
+        sys.exit(f"Expected {release[1]}-beta.N on {release[0]}, got {version}")
     suffix = f".{version}.nupkg"
     packages = sorted(path for path in directory.glob("*.nupkg") if path.name.endswith(suffix))
     if not packages or not api_key:
-        sys.exit("Expected matching packages and the production NUGET_ORG_API_KEY")
+        sys.exit("Expected matching packages and a temporary key from NuGet/login")
 
     # Detect a conflicting version anywhere in the set before uploading more packages.
     pending = [p for p in packages if not is_published(p.name.removesuffix(suffix), version, commit)]
@@ -53,4 +57,4 @@ def publish(directory, version, commit, api_key):
 
 
 if __name__ == "__main__":
-    publish(Path(sys.argv[1]), sys.argv[2], sys.argv[3], os.environ.get("NUGET_ORG_API_KEY"))
+    publish(Path(sys.argv[1]), sys.argv[2], sys.argv[3], os.environ.get("NUGET_API_KEY"))
