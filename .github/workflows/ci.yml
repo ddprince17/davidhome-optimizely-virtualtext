@@ -172,6 +172,8 @@ jobs:
     needs: [build, browser]
     runs-on: ubuntu-24.04
     environment: production
+    outputs:
+      release_tag: ${{ steps.publish.outputs.release_tag }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -185,15 +187,23 @@ jobs:
           artifact-ids: ${{ needs.build.outputs.package_artifact }}
           path: packages
       - name: Push every verified package
+        id: publish
         env:
           VERSION: ${{ needs.build.outputs.package_version }}
           NUGET_ORG_API_KEY: ${{ secrets.NUGET_ORG_API_KEY }}
-        run: python3 .github/scripts/publish-packages.py packages "$VERSION" "$GITHUB_SHA"
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+        run: |
+          python3 .github/scripts/publish-packages.py packages "$VERSION" "$GITHUB_SHA"
+          # Git refs are case-sensitive. Actions expression string comparisons ignore case.
+          if [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]]; then
+            echo "release_tag=$RELEASE_TAG" >> "$GITHUB_OUTPUT"
+          fi
 
   release:
     name: Create GitHub release
-    if: github.event_name == 'push' && github.ref_name == github.event.repository.default_branch
-    needs: [build, deploy]
+    if: github.event_name == 'push' && needs.deploy.outputs.release_tag != ''
+    needs: deploy
     runs-on: ubuntu-24.04
     permissions:
       contents: write
@@ -205,7 +215,7 @@ jobs:
       - name: Release the deployed commit
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.build.outputs.release_tag }}
+          VERSION: ${{ needs.deploy.outputs.release_tag }}
         run: |
           # Creating the ref first also guards against a tag already pointing to another commit.
           if ! gh api "repos/$GITHUB_REPOSITORY/git/refs" --method POST --silent \
