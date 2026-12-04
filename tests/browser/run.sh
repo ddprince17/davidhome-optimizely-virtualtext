@@ -90,3 +90,10 @@ export VIRTUALTEXT_BASE_URL
 export VIRTUALTEXT_CMS="$cms"
 export VIRTUALTEXT_RESULTS_DIR=${VIRTUALTEXT_RESULTS_DIR:-"$work/results"}
 tests/browser/node_modules/.bin/playwright test --config tests/browser/playwright.config.mjs
+kill "$host_pid"
+wait "$host_pid"
+host_pid=''
+if grep -Eq '^(fail|crit):' "$work/host.log"; then
+  echo "The Alloy host logged an application error during the browser tests." >&2
+  exit 1
+fi
