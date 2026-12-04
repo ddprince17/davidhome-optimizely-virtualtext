@@ -60,3 +60,27 @@ dotnet pack DavidHome.Optimizely.VirtualText.sln --no-build --no-restore -c Rele
 GitVersion starts the new line at 3.0.0. Every common and adapter package receives that same repository version. Make subsequent feature and bug fixes here; both CMS adapters are built, tested, and packed by the same CI pipeline. Central package versions constrain native EPiServer dependencies to the selected CMS major, and checked-in lock files cover both targets.
 
 When the current checkout is still on the previous tagged commit, GitVersion reports that tag until these changes are committed. The `next-version` configuration applies to the next commit; the existing release tags are preserved.
+
+## Running the Alloy browser tests
+
+The solution contains the existing Alloy `TestWebsite` for CMS13 and a `TestWebsite.CMS12` project that shares its models, Razor views and static assets. Each project uses its native UI packages, adapter, and protected module directory. Both hosts call `MapControllers()` for the plugin's MVC actions and `MapContent()` for Alloy and the public text routes. A stock Alloy site that maps only content returns 404 on the plugin menu links. The native shell uses `/EPiServer/` on CMS12 and `/Optimizely/` on CMS13. [Optimizely CMS12 Alloy installation](https://docs.optimizely.com/cms-12/docs/installing-optimizely-net-5)
+
+Run either matrix job from a Linux x64 checkout with Bash, OpenSSL, Docker, Node 22.12+ and the .NET 10 SDK. Install the ASP.NET Core 8 runtime for CMS12 and the ASP.NET Core 10 runtime for CMS13. The runner checks the installed runtime and the versions reported by the live host. Docker must be able to run the pinned Microsoft SQL Server Developer and Azurite images. For Playwright's Linux browser dependencies, run `npm ci --prefix tests/browser` and `tests/browser/node_modules/.bin/playwright install-deps chromium` when provisioning the runner.
+
+```bash
+bash tests/browser/run.sh 12
+bash tests/browser/run.sh 13
+```
+
+Each invocation installs locked npm dependencies, builds both plugin frontends, restores the host in NuGet locked mode, and publishes it to a temporary directory. It starts fresh SQL Server and Azurite containers on dynamically allocated loopback ports, creates the CMS database, and starts the matching published site. The `BrowserTests` environment creates a published Alloy home and child page, an unimported blob, a stored robots file, and two CMS identity users with view or edit permissions. The login password is generated for each invocation. The runner removes its host, containers and temporary directory on exit. Run the two commands sequentially in one checkout or use separate checkouts for parallel CI jobs.
+
+Playwright drives the native login form and shell menu, the bundled Monaco editor, Azure-backed file and import actions, and robots settings. It checks the anonymous public content, site and host routing, site GUID on CMS12 and application name on CMS13, non-production robots file transformation, and the public robots header and meta tag after saving and resetting a policy.
+
+| Optional environment variable | Purpose |
+| --- | --- |
+| `VIRTUALTEXT_BUILD_DOTNET` | Path to the .NET SDK executable. Defaults to `dotnet`. |
+| `VIRTUALTEXT_RUNTIME_DOTNET` | Path to the executable that has the matching ASP.NET Core runtime. Defaults to `dotnet`. |
+| `VIRTUALTEXT_CHROME_PATH` | Use an installed Chrome or Chromium executable. By default the runner installs Playwright's pinned Chromium. |
+| `VIRTUALTEXT_RESULTS_DIR` | Absolute directory for Playwright results and failure screenshots to keep after exit. Use a separate directory per job. |
+
+To apply the robots policy to a site's Razor markup, import `@addTagHelper *, DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.Core` and include a robots meta tag with the site's default value. The Alloy layout uses `<meta name="robots" content="index, follow" />`.

@@ -1,0 +1,17 @@
+<Project>
+    <ItemGroup>
+        <AlloyModule Include="DavidHome.Optimizely.VirtualText;DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt" />
+    </ItemGroup>
+    <!-- Project references do not import the NuGet package's buildTransitive targets. -->
+    <Target Name="CopyAlloyModules" BeforeTargets="Build" DependsOnTargets="ResolveProjectReferences">
+        <Copy SourceFiles="@(AlloyModule->'../../src/%(Identity)/%(Identity).zip')"
+              DestinationFiles="@(AlloyModule->'modules/_protected/%(Identity)/%(Identity).zip')" SkipUnchangedFiles="true" />
+    </Target>
+    <Target Name="PublishAlloyModules" AfterTargets="ComputeFilesToPublish">
+        <ItemGroup>
+            <AlloyModuleToPublish Include="@(AlloyModule->'modules/_protected/%(Identity)/%(Identity).zip')" />
+            <ResolvedFileToPublish Include="@(AlloyModuleToPublish)" RelativePath="%(AlloyModuleToPublish.Identity)"
+                                   CopyToPublishDirectory="PreserveNewest" />
+        </ItemGroup>
+    </Target>
+</Project>

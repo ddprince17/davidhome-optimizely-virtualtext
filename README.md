@@ -91,6 +91,16 @@ app.UseDavidHomeVirtualText()
    .UseAzureTableRobotsTxtStorage();
 ```
 
+Both CMS12 and CMS13 Alloy hosts need MVC controller endpoints for the editor, import and robots settings pages. The stock Alloy `MapContent()` call serves published CMS content and VirtualText file routes. Add `MapControllers()` in the same endpoint block after authentication and authorization.
+
+```csharp
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllers();
+    endpoints.MapContent();
+});
+```
+
 ## Permissions
 
 Virtual Text uses a permission group:
@@ -130,3 +140,5 @@ dotnet restore DavidHome.Optimizely.VirtualText.sln --locked-mode
 dotnet build DavidHome.Optimizely.VirtualText.sln --no-restore -c Release
 dotnet test tests/DavidHome.Optimizely.VirtualText.Tests/DavidHome.Optimizely.VirtualText.Tests.csproj --no-build --no-restore -c Release
 ```
+
+Run the live Alloy browser suite with `bash tests/browser/run.sh 12` or `bash tests/browser/run.sh 13`. [Host requirements and browser fixtures](docs/cms-adapters.md#running-the-alloy-browser-tests)

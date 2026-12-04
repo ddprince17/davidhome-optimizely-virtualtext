@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+    <PropertyGroup>
+        <TargetFramework>net8.0</TargetFramework>
+        <CmsMajor>12</CmsMajor>
+        <AlloyDir>../DavidHome.Optimizely.VirtualText.TestWebsite/</AlloyDir>
+    </PropertyGroup>
+    <Import Project="$(AlloyDir)Alloy.props" />
+    <ItemGroup>
+        <Compile Include="$(AlloyDir)**/*.cs" Exclude="$(AlloyDir)bin/**;$(AlloyDir)obj/**" LinkBase="." />
+        <Content Include="$(AlloyDir)Views/**/*.cshtml" LinkBase="Views" />
+        <Content Include="$(AlloyDir)wwwroot/**/*" LinkBase="wwwroot" CopyToPublishDirectory="PreserveNewest" />
+        <Content Include="$(AlloyDir)appsettings*.json" LinkBase="." CopyToOutputDirectory="PreserveNewest" />
+    </ItemGroup>
+    <Import Project="$(AlloyDir)AlloyModules.targets" />
+</Project>

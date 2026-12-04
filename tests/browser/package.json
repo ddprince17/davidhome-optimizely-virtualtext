@@ -1,0 +1,8 @@
+{
+  "name": "virtualtext-alloy-browser-tests",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "1.60.0"
+  }
+}

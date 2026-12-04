@@ -1,6 +1,6 @@
+using DavidHome.Optimizely.VirtualText.TestWebsite.Business;
 using DavidHome.Optimizely.VirtualText.TestWebsite.Models.Pages;
 using DavidHome.Optimizely.VirtualText.TestWebsite.Models.ViewModels;
-using EPiServer.Applications;
 using EPiServer.Web.Mvc;
 using Microsoft.AspNetCore.Mvc;
 
@@ -8,17 +8,17 @@ namespace DavidHome.Optimizely.VirtualText.TestWebsite.Controllers;
 
 public class StartPageController : PageControllerBase<StartPage>
 {
-    private readonly IApplicationResolver _applicationResolver;
+    private readonly AlloySite _site;
 
-    public StartPageController(IApplicationResolver applicationResolver)
+    public StartPageController(AlloySite site)
     {
-        _applicationResolver = applicationResolver;
+        _site = site;
     }
 
     public IActionResult Index(StartPage currentPage)
     {
         var model = PageViewModel.Create(currentPage);
-        var startPage = (_applicationResolver.GetByContent(currentPage.ContentLink, false) as IRoutableApplication)?.EntryPoint;
+        var startPage = _site.StartPageFor(currentPage.ContentLink);
 
         // Check if it is the StartPage or just a page of the StartPage type.
         if (startPage?.CompareToIgnoreWorkID(currentPage.ContentLink) ?? false)

@@ -1,6 +1,5 @@
 using DavidHome.Optimizely.VirtualText.TestWebsite.Models.Pages;
 using DavidHome.Optimizely.VirtualText.TestWebsite.Models.ViewModels;
-using EPiServer.Applications;
 using EPiServer.Data;
 using EPiServer.ServiceLocation;
 using EPiServer.Web;
@@ -19,7 +18,7 @@ public class PageViewContextFactory
     private readonly UrlResolver _urlResolver;
     private readonly IDatabaseMode _databaseMode;
     private readonly CookieAuthenticationOptions _cookieAuthenticationOptions;
-    private readonly IApplicationResolver _applicationResolver;
+    private readonly AlloySite _site;
     private readonly SystemDefinition _systemDefinition;
 
     public PageViewContextFactory(
@@ -27,20 +26,20 @@ public class PageViewContextFactory
         UrlResolver urlResolver,
         IDatabaseMode databaseMode,
         IOptionsMonitor<CookieAuthenticationOptions> optionMonitor,
-        IApplicationResolver applicationResolver,
+        AlloySite site,
         SystemDefinition systemDefinition)
     {
         _contentLoader = contentLoader;
         _urlResolver = urlResolver;
         _databaseMode = databaseMode;
         _cookieAuthenticationOptions = optionMonitor.Get(IdentityConstants.ApplicationScheme);
-        _applicationResolver = applicationResolver;
+        _site = site;
         _systemDefinition = systemDefinition;
     }
 
     public virtual LayoutModel CreateLayoutModel(ContentReference currentContentLink, HttpContext httpContext)
     {
-        var startPageContentLink = (_applicationResolver.GetByContent(currentContentLink, false) as IRoutableApplication)?.EntryPoint;
+        var startPageContentLink = _site.StartPageFor(currentContentLink);
 
         // Use the content link with version information when editing the startpage,
         // otherwise the published version will be used when rendering the props below.
@@ -74,7 +73,7 @@ public class PageViewContextFactory
     public virtual IContent GetSection(ContentReference contentLink)
     {
         var currentContent = _contentLoader.Get<IContent>(contentLink);
-        var startPage = (_applicationResolver.GetByContent(contentLink, false) as IRoutableApplication)?.EntryPoint;
+        var startPage = _site.StartPageFor(contentLink);
 
         if (IsSectionRoot(currentContent.ParentLink))
         {
