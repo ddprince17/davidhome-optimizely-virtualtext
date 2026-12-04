@@ -23,8 +23,15 @@ public class CustomizedRenderingInitialization : IConfigurableModule
     }
 
     public void Initialize(InitializationEngine context) =>
-        context.Services.GetRequiredService<ITemplateResolverEvents>().TemplateResolved += TemplateCoordinator.OnTemplateResolved;
+        TemplateEvents(context).TemplateResolved += TemplateCoordinator.OnTemplateResolved;
 
     public void Uninitialize(InitializationEngine context) =>
-        context.Services.GetRequiredService<ITemplateResolverEvents>().TemplateResolved -= TemplateCoordinator.OnTemplateResolved;
+        TemplateEvents(context).TemplateResolved -= TemplateCoordinator.OnTemplateResolved;
+
+    private static ITemplateResolverEvents TemplateEvents(InitializationEngine context) =>
+#if NET8_0
+        context.Locate.Advanced.GetInstance<ITemplateResolverEvents>();
+#else
+        context.Services.GetRequiredService<ITemplateResolverEvents>();
+#endif
 }

@@ -1,0 +1,35 @@
+<Project>
+    <PropertyGroup>
+        <RootNamespace>DavidHome.Optimizely.VirtualText.TestWebsite</RootNamespace>
+        <Nullable>disable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <UserSecretsId>d4efb87b-5e6d-4f71-8540-8735c24716b2</UserSecretsId>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <Using Include="EPiServer"/>
+        <Using Include="EPiServer.Core"/>
+        <Using Include="EPiServer.DataAbstraction"/>
+        <Using Include="EPiServer.DataAnnotations"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="EPiServer.CMS"/>
+        <PackageReference Include="EPiServer.Cms.UI.AspNetIdentity" />
+        <PackageReference Include="EPiServer.CMS.UI.VisitorGroups" />
+        <PackageReference Include="Microsoft.Extensions.Azure" />
+        <PackageReference Include="Wangkanai.Detection"/>
+    </ItemGroup>
+
+    <ItemGroup>
+        <EmbeddedResource Include="$(MSBuildThisFileDirectory)Resources/Translations/**/*" LinkBase="Resources/Translations"/>
+    </ItemGroup>
+
+    <ItemGroup>
+      <ProjectReference Include="..\..\src\DavidHome.Optimizely.VirtualText.Content.AzureBlob\DavidHome.Optimizely.VirtualText.Content.AzureBlob.csproj" />
+      <ProjectReference Include="..\..\src\DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.Storage.AzureTable\DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.Storage.AzureTable.csproj" />
+      <ProjectReference Include="..\..\src\DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS$(CmsMajor)\DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS$(CmsMajor).csproj" />
+      <ProjectReference Include="..\..\src\DavidHome.Optimizely.VirtualText.Location.AzureTable\DavidHome.Optimizely.VirtualText.Location.AzureTable.csproj" />
+      <ProjectReference Include="..\..\src\DavidHome.Optimizely.VirtualText.CMS$(CmsMajor)\DavidHome.Optimizely.VirtualText.CMS$(CmsMajor).csproj" />
+    </ItemGroup>
+</Project>
