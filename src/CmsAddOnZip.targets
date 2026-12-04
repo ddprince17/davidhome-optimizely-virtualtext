@@ -1,0 +1,30 @@
+<Project>
+    <PropertyGroup>
+        <BuildDependsOn>$(BuildDependsOn);CreateCmsAddOnZip</BuildDependsOn>
+        <PackDependsOn>$(PackDependsOn);CreateCmsAddOnZip</PackDependsOn>
+    </PropertyGroup>
+
+    <!-- Project references can request either TFM directly. All builds use the same outer project's ZIP target. -->
+    <Target Name="CreateCmsAddOnZip" BeforeTargets="DispatchToInnerBuilds">
+        <MSBuild Projects="$(MSBuildProjectFullPath)" Targets="WriteCmsAddOnZip"
+                 RemoveProperties="TargetFramework;RuntimeIdentifier;SelfContained" />
+    </Target>
+
+    <Target Name="WriteCmsAddOnZip" DependsOnTargets="GetVersion"
+            Inputs="$(MSBuildThisFileFullPath);$(MSBuildProjectDirectory)/module.config;@(ClientResources)"
+            Outputs="$(ZipOutputFile);$(BaseIntermediateOutputPath)cms-addon-$(PackageVersion).stamp">
+        <PropertyGroup>
+            <CmsZipStage>$(BaseIntermediateOutputPath)cms-addon</CmsZipStage>
+        </PropertyGroup>
+        <!-- Intermediate content must stay outside the Razor SDK's project content globs. -->
+        <RemoveDir Directories="$(CmsZipStage)" />
+        <Copy SourceFiles="$(MSBuildProjectDirectory)/module.config" DestinationFolder="$(CmsZipStage)/content" />
+        <Copy SourceFiles="@(ClientResources)"
+              DestinationFiles="@(ClientResources->'$(CmsZipStage)/content/$(PackageVersion)/%(RecursiveDir)%(Filename)%(Extension)')" />
+        <XmlPoke XmlInputPath="$(CmsZipStage)/content/module.config" Query="/module/@clientResourceRelativePath" Value="$(PackageVersion)" />
+        <ZipDirectory SourceDirectory="$(CmsZipStage)/content" DestinationFile="$(CmsZipStage)/$(MSBuildProjectName).zip" />
+        <Move SourceFiles="$(CmsZipStage)/$(MSBuildProjectName).zip" DestinationFiles="$(ZipOutputFile)" />
+        <Touch Files="$(BaseIntermediateOutputPath)cms-addon-$(PackageVersion).stamp" AlwaysCreate="true" />
+        <RemoveDir Directories="$(CmsZipStage)" />
+    </Target>
+</Project>
