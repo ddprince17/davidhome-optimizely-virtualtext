@@ -74,7 +74,7 @@ bash tests/browser/run.sh 13
 
 Each invocation installs locked npm dependencies, builds both plugin frontends, restores the host in NuGet locked mode, and publishes it to a temporary directory. It starts fresh SQL Server and Azurite containers on dynamically allocated loopback ports, creates the CMS database, and starts the matching published site. The `BrowserTests` environment creates a published Alloy home and child page, an unimported blob, a stored robots file, and two CMS identity users with view or edit permissions. The login password is generated for each invocation. The runner removes its host, containers and temporary directory on exit. Run the two commands sequentially in one checkout or use separate checkouts for parallel CI jobs.
 
-Playwright drives the native login form and shell menu, the bundled Monaco editor, Azure-backed file and import actions, and robots settings. It checks the anonymous public content, site and host routing, site GUID on CMS12 and application name on CMS13, non-production robots file transformation, and the public robots header and meta tag after saving and resetting a policy.
+Playwright drives the native login form and shell menu, the bundled Monaco editor, Azure-backed file and import actions, and robots settings. It checks the anonymous public content, site and host routing, site GUID on CMS12 and application name on CMS13, non-production robots file transformation, and the public robots header and meta tag after saving and resetting a policy. After the browser closes, the runner shuts down the host and fails the job if the host logged an error or critical event.
 
 | Optional environment variable | Purpose |
 | --- | --- |
