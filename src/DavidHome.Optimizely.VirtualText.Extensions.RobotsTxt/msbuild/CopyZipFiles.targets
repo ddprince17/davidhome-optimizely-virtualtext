@@ -1,10 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Project xmlns="http://schemas.microsoft.com/developer/msbuild/2003" ToolsVersion="4.0">
   <ItemGroup>
-    <CmsAddOnZips Include="$(MSBuildThisFileDirectory)..\contentFiles\any\any\modules\_protected\**\*.zip"/>
+    <CmsAddOnZips Include="$(MSBuildThisFileDirectory)..\contentFiles\any\any\modules\_protected\**\*.zip">
+      <ModulePath>modules\_protected\%(RecursiveDir)%(Filename)%(Extension)</ModulePath>
+    </CmsAddOnZips>
   </ItemGroup>
 
-  <Target Name="CopyCmsAddOnZip" BeforeTargets="Build">
-    <Copy SourceFiles="@(CmsAddOnZips)" DestinationFolder="$(MSBuildProjectDirectory)\modules\_protected\%(RecursiveDir)"/>
+  <Target Name="CopyCmsAddOnZip" BeforeTargets="AssignTargetPaths">
+    <Copy SourceFiles="@(CmsAddOnZips)" DestinationFiles="@(CmsAddOnZips->'%(ModulePath)')" SkipUnchangedFiles="true"/>
+    <ItemGroup>
+      <_InstalledCmsModule Include="@(CmsAddOnZips->'%(ModulePath)')" />
+      <!-- The host's module glob or a direct contentFiles import may also declare this ZIP. -->
+      <Content Remove="@(_InstalledCmsModule);@(CmsAddOnZips)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <None Remove="@(_InstalledCmsModule);@(CmsAddOnZips)" MatchOnMetadata="FullPath" MatchOnMetadataOptions="PathLike" />
+      <None Include="@(_InstalledCmsModule)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" Pack="false" />
+    </ItemGroup>
   </Target>
 </Project>

@@ -1,13 +1,14 @@
 <Project>
-  <PropertyGroup>
-    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
-    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
-  </PropertyGroup>
-  <ItemGroup>
-    <PackageVersion Include="EPiServer.CMS" Version="13.0.0" />
-    <PackageVersion Include="EPiServer.Cms.UI.AspNetIdentity" Version="13.0.0" />
-    <PackageVersion Include="EPiServer.CMS.UI.VisitorGroups" Version="13.0.0" />
-    <PackageVersion Include="Microsoft.Extensions.Azure" Version="1.13.1" />
-    <PackageVersion Include="Wangkanai.Detection" Version="8.7.0" />
-  </ItemGroup>
+    <Import Project="../src/Directory.Packages.props" />
+    <ItemGroup>
+        <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="17.13.0" />
+        <PackageVersion Include="MSTest.TestAdapter" Version="3.8.3" />
+        <PackageVersion Include="MSTest.TestFramework" Version="3.8.3" />
+        <PackageVersion Include="NSubstitute" Version="4.3.0" />
+        <PackageVersion Include="EPiServer.CMS" Version="13.0.0" />
+        <PackageVersion Include="EPiServer.Cms.UI.AspNetIdentity" Version="13.0.0" />
+        <PackageVersion Include="EPiServer.CMS.UI.VisitorGroups" Version="13.0.0" />
+        <PackageVersion Include="Wangkanai.Detection" Version="8.7.0" />
+        <PackageVersion Update="Microsoft.Extensions.Azure" Version="1.13.1" />
+    </ItemGroup>
 </Project>

@@ -1,4 +1,4 @@
-﻿@{
+@{
     var title = ViewData["Title"] ?? "Virtual Text Editor";
 }
 
@@ -12,11 +12,11 @@
     <link rel="shortcut icon" href="/Util/images/favicon.ico" type="image/x-icon">
 </head>
 <body class="bg-slate-100 text-slate-900">
-<episerver-resources></episerver-resources>
-<episerver-common-settings></episerver-common-settings>
+<virtualtext-resources></virtualtext-resources>
+<virtualtext-common-settings></virtualtext-common-settings>
 @Html.AntiForgeryToken()
-<platform-navigation/>
-<platform-navigation-wrapper>
+<virtualtext-platform-navigation/>
+<virtualtext-platform-navigation-wrapper>
     <div class="text-slate-900">
         <div class="mx-auto w-full max-w-6xl px-6 py-6">
             <div class="mb-6 rounded-xl bg-white px-6 py-4 shadow-sm">
@@ -27,6 +27,6 @@
             </div>
         </div>
     </div>
-</platform-navigation-wrapper>
+</virtualtext-platform-navigation-wrapper>
 </body>
 </html>

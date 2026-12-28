@@ -1,6 +1,5 @@
-﻿@using DavidHome.Optimizely.VirtualText.Models
+@using DavidHome.Optimizely.VirtualText.Models
 @using System.Text.Json
-@using EPiServer.Shell
 @model VirtualTextImportViewModel
 @inject Microsoft.AspNetCore.Antiforgery.IAntiforgery Antiforgery
 
@@ -24,9 +23,9 @@
   });
 }
 
-<link rel="stylesheet" href="@Paths.ToClientResource(thisType, "virtualtext-import.css")"/>
+<link rel="stylesheet" href="@ModuleService.GetClientResourcePath(thisType, "virtualtext-import.css")"/>
 
 <script type="application/json" id="vt-import-bootstrap">@Html.Raw(bootstrapJson)</script>
 <vt-import-app data-bootstrap-id="vt-import-bootstrap"></vt-import-app>
 
-<script src="@Paths.ToClientResource(thisType, "virtualtext-import.js")"></script>
+<script src="@ModuleService.GetClientResourcePath(thisType, "virtualtext-import.js")"></script>

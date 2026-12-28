@@ -1,7 +1,6 @@
 using System.Globalization;
 using DavidHome.Optimizely.VirtualText.TestWebsite.Models.Pages;
 using EPiServer.Filters;
-using EPiServer.Applications;
 using EPiServer.ServiceLocation;
 using EPiServer.Shell.Configuration;
 
@@ -13,18 +12,18 @@ public class ContentLocator
     private readonly IContentLoader _contentLoader;
     private readonly IContentProviderManager _providerManager;
     private readonly IPageCriteriaQueryService _pageCriteriaQueryService;
-    private readonly IApplicationResolver _applicationResolver;
+    private readonly AlloySite _site;
 
     public ContentLocator(
         IContentLoader contentLoader,
         IContentProviderManager providerManager,
         IPageCriteriaQueryService pageCriteriaQueryService,
-        IApplicationResolver applicationResolver)
+        AlloySite site)
     {
         _contentLoader = contentLoader;
         _providerManager = providerManager;
         _pageCriteriaQueryService = pageCriteriaQueryService;
-        _applicationResolver = applicationResolver;
+        _site = site;
     }
 
     public virtual IEnumerable<T> GetAll<T>(ContentReference rootLink)
@@ -95,7 +94,11 @@ public class ContentLocator
             }
         }
 
+#if NET8_0
+        return _pageCriteriaQueryService.FindPagesWithCriteria(pageLink.ToPageReference(), criteria);
+#else
         return _pageCriteriaQueryService.FindPagesWithCriteria(pageLink, criteria);
+#endif
     }
 
     /// <summary>
@@ -104,7 +107,7 @@ public class ContentLocator
     /// <returns></returns>
     public IEnumerable<ContactPage> GetContactPages()
     {
-        var startPageLink = (_applicationResolver.GetByContext() as IRoutableApplication)?.EntryPoint;
+        var startPageLink = _site.CurrentStartPage;
         var contactsRootPageLink = _contentLoader.Get<StartPage>(startPageLink).ContactsPageLink;
 
         if (ContentReference.IsNullOrEmpty(contactsRootPageLink))

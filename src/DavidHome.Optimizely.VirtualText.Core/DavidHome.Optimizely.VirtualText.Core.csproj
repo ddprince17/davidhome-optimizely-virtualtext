@@ -1,4 +1,4 @@
-﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+<Project Sdk="Microsoft.NET.Sdk.Razor">
 
     <PropertyGroup>
         <Title>DavidHome Optimizely VirtualText Core</Title>
@@ -14,7 +14,6 @@
     </ItemGroup>
     
     <ItemGroup>
-        <PackageReference Include="EPiServer.CMS.AspNetCore.Mvc" />
         <PackageReference Include="GitVersion.MsBuild">
             <PrivateAssets>all</PrivateAssets>
             <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

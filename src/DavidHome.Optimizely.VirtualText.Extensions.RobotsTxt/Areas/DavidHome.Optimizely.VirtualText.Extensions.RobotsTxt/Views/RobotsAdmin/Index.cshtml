@@ -1,5 +1,4 @@
 @model RobotsTxtIndexViewModel
-@using EPiServer.Shell
 @using System.Linq
 
 @{
@@ -10,7 +9,7 @@
         : Model.DefaultManipulatorContent;
 }
 
-<link rel="stylesheet" href="@Paths.ToClientResource(thisType, "robotstxt-app.css")"/>
+<link rel="stylesheet" href="@ModuleService.GetClientResourcePath(thisType, "robotstxt-app.css")"/>
 
 <section class="space-y-6 text-slate-800">
     @if (TempData["RobotsError"] is string errorMessage)
@@ -140,4 +139,4 @@
     </div>
 </section>
 
-<script src="@Paths.ToClientResource(thisType, "robotstxt-app.js")"></script>
+<script src="@ModuleService.GetClientResourcePath(thisType, "robotstxt-app.js")"></script>

@@ -6,36 +6,36 @@ This repository also contains an optional RobotsTxt extension that adds indexing
 
 ## Packages
 
-Core plugin:
+Core plugin (3.x):
 
-- `DavidHome.Optimizely.VirtualText`
+- `DavidHome.Optimizely.VirtualText.CMS12` for CMS12 / .NET 8, or `.CMS13` for CMS13 / .NET 10
 - `DavidHome.Optimizely.VirtualText.Location.AzureTable`
 - `DavidHome.Optimizely.VirtualText.Content.AzureBlob`
 
 Optional RobotsTxt extension:
 
-- `DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt`
+- `DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS12` or `.CMS13`, matching the base adapter
 - `DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.Storage.AzureTable`
 
 ## Prerequisites
 
-- .NET SDK 8+ (project builds with newer SDKs as well)
+- .NET 8 for a CMS12 host, or .NET 10 for a CMS13 host; .NET 10 SDK to build this repository
 - Optimizely CMS solution
 - Azure Storage connection string (for Blob + Table providers)
 
 ## Install In Your Optimizely Solution
 
-Add package references to your web project (`.csproj`), for example:
+Add package references to your web project (`.csproj`). This example uses CMS13; use the `.CMS12` adapters for CMS12. See [migration instructions](docs/cms-adapters.md) for changes from 1.x or 2.x:
 
 ```xml
 <ItemGroup>
-  <PackageReference Include="DavidHome.Optimizely.VirtualText" Version="*" />
-  <PackageReference Include="DavidHome.Optimizely.VirtualText.Location.AzureTable" Version="*" />
-  <PackageReference Include="DavidHome.Optimizely.VirtualText.Content.AzureBlob" Version="*" />
+  <PackageReference Include="DavidHome.Optimizely.VirtualText.CMS13" Version="3.*" />
+  <PackageReference Include="DavidHome.Optimizely.VirtualText.Location.AzureTable" Version="3.*" />
+  <PackageReference Include="DavidHome.Optimizely.VirtualText.Content.AzureBlob" Version="3.*" />
 
   <!-- Optional -->
-  <PackageReference Include="DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt" Version="*" />
-  <PackageReference Include="DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.Storage.AzureTable" Version="*" />
+  <PackageReference Include="DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS13" Version="3.*" />
+  <PackageReference Include="DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.Storage.AzureTable" Version="3.*" />
 </ItemGroup>
 ```
 
@@ -68,12 +68,12 @@ In `Startup.ConfigureServices` (or equivalent):
 ```csharp
 services
     .AddCms()
-    .AddDavidHomeVirtualText(Configuration)
+    .AddDavidHomeVirtualTextCms13(Configuration)
     .AddAzureTableLocation(Configuration.GetSection("ConnectionStrings:EPiServerAzureBlobs"))
     .AddAzureBlobContent(Configuration.GetSection("ConnectionStrings:EPiServerAzureBlobs"))
 
     // Optional RobotsTxt extension
-    .AddRobotsTxtExtension(Configuration)
+    .AddRobotsTxtCms13Extension(Configuration)
     .AddAzureTableRobotsTxtStorage(Configuration.GetSection("ConnectionStrings:EPiServerAzureBlobs"));
 ```
 
@@ -89,6 +89,16 @@ app.UseDavidHomeVirtualText()
    // Optional RobotsTxt extension
    .UseRobotsTxtExtension()
    .UseAzureTableRobotsTxtStorage();
+```
+
+Both CMS12 and CMS13 Alloy hosts need MVC controller endpoints for the editor, import and robots settings pages. The stock Alloy `MapContent()` call serves published CMS content and VirtualText file routes. Add `MapControllers()` in the same endpoint block after authentication and authorization.
+
+```csharp
+app.UseEndpoints(endpoints =>
+{
+    endpoints.MapControllers();
+    endpoints.MapContent();
+});
 ```
 
 ## Permissions
@@ -126,6 +136,11 @@ npm run build
 Build solution:
 
 ```bash
-dotnet restore
-dotnet build DavidHome.Optimizely.VirtualText.sln
+dotnet restore DavidHome.Optimizely.VirtualText.sln --locked-mode
+dotnet build DavidHome.Optimizely.VirtualText.sln --no-restore -c Release
+dotnet test tests/DavidHome.Optimizely.VirtualText.Tests/DavidHome.Optimizely.VirtualText.Tests.csproj --no-build --no-restore -c Release
 ```
+
+Run the live Alloy browser suite with `bash tests/browser/run.sh 12` or `bash tests/browser/run.sh 13`. [Host requirements and browser fixtures](docs/cms-adapters.md#running-the-alloy-browser-tests)
+
+For package validation, NuGet credentials and release triggers, see the [GitHub Actions release setup](CONTRIBUTING.md#github-actions-releases).

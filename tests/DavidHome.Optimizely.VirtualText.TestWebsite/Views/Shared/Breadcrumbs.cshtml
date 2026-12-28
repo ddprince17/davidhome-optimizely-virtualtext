@@ -1,10 +1,10 @@
-@using EPiServer.Applications
+@model IPageViewModel<SitePageData>
+@using DavidHome.Optimizely.VirtualText.TestWebsite.Business
 @*Helper used as template for a page in the bread crumb, recursively triggering the rendering of the next page*@
-@inject IApplicationResolver ApplicationResolver
+@inject AlloySite Site
 
 @{
-    Application application = await ApplicationResolver.GetByContentAsync(Model.CurrentPage.ContentLink, false);
-    var startPage = (application as IRoutableApplication)?.EntryPoint;
+    var startPage = Site.StartPageFor(Model.CurrentPage.ContentLink);
 
     HelperResult ItemTemplate(HtmlHelpers.MenuItem breadCrumbItem)
     {

@@ -1,3 +1,19 @@
+## 3.0.0
+
+### Breaking
+
+- Supports CMS12 and CMS13 together using the `.CMS12` and `.CMS13` base and optional Robots.txt adapter packages.
+- Shared projects target .NET 8 and .NET 10 without EPiServer dependencies. Native routing, site lookup, permissions, menu providers and shell rendering moved to local adapters.
+- CMS startup uses `AddDavidHomeVirtualTextCms12/13` and `AddRobotsTxtCms12/13Extension`. Shared UI contracts use string identities and permissions; layouts use package-owned tag helpers.
+
+### Changed
+
+- Preserves CMS12 site GUIDs and CMS13 application names, existing protected-module names and permission identifiers, without migrating stored files.
+- Maintains file selection and content processing once, with native routing compiled against both SDKs and request scopes disposed after file lookup.
+- Adds tests against both SDKs, restores .NET 8 async LINQ compatibility for Azure providers, and builds every package with one repository version.
+
+See `docs/cms-adapters.md` for migration instructions.
+
 ## 2.0.0
 
 ### Breaking

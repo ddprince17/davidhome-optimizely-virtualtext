@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup><TargetFrameworks>net8.0;net10.0</TargetFrameworks></PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="../../src/DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS12/DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS12.csproj" Condition="'$(TargetFramework)' == 'net8.0'" />
+        <ProjectReference Include="../../src/DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS13/DavidHome.Optimizely.VirtualText.Extensions.RobotsTxt.CMS13.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
+    </ItemGroup>
+</Project>

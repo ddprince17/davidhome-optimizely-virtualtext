@@ -21,6 +21,12 @@ public class RobotsMetaTagHelper : TagHelper
 
     public override async Task ProcessAsync(TagHelperContext context, TagHelperOutput output)
     {
+        // Razor removes bound attributes from the output, including for unrelated meta tags.
+        if (Name is not null)
+        {
+            output.Attributes.SetAttribute(NameAttributeName, Name);
+        }
+
         if (!string.Equals(Name, "robots", StringComparison.OrdinalIgnoreCase))
         {
             return;
@@ -38,7 +44,6 @@ public class RobotsMetaTagHelper : TagHelper
             return;
         }
 
-        output.Attributes.SetAttribute(NameAttributeName, Name);
         output.Attributes.SetAttribute(ContentAttributeName, metaTagContent);
     }
 }

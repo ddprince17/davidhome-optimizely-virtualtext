@@ -20,7 +20,18 @@ public class RobotsNoIndexMiddleware : IMiddleware
         {
             var httpContext = (HttpContext)state;
 
-            var robotsDirective = await _indexingPolicyService.GetRobotsDirectiveForCurrentEnvironmentAsync(httpContext.RequestAborted);
+            var requestAborted = httpContext.RequestAborted;
+            string? robotsDirective;
+            try
+            {
+                robotsDirective = await _indexingPolicyService.GetRobotsDirectiveForCurrentEnvironmentAsync(requestAborted);
+            }
+            catch (OperationCanceledException) when (requestAborted.IsCancellationRequested)
+            {
+                // The client disconnected before the response headers could be sent.
+                return;
+            }
+
             if (string.IsNullOrWhiteSpace(robotsDirective))
             {
                 return;

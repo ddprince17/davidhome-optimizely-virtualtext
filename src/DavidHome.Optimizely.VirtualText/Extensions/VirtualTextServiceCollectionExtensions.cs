@@ -1,6 +1,7 @@
 using DavidHome.Optimizely.VirtualText.Contracts;
 using DavidHome.Optimizely.VirtualText.Models;
-using EPiServer.Shell.Modules;
+using DavidHome.Optimizely.VirtualText.Controllers;
+using DavidHome.Optimizely.VirtualText.UI;
 using Microsoft.Extensions.Configuration;
 
 // ReSharper disable CheckNamespace
@@ -9,7 +10,6 @@ namespace Microsoft.Extensions.DependencyInjection;
 
 public static class VirtualTextServiceCollectionExtensions
 {
-    private const string ModuleName = "DavidHome.Optimizely.VirtualText";
 
     extension(IServiceCollection services)
     {
@@ -21,11 +21,11 @@ public static class VirtualTextServiceCollectionExtensions
             
             return services
                 .Configure<VirtualTextOptions>(configSection)
-                .Configure<ProtectedModuleOptions>(options =>
+                .Configure<VirtualTextUiOptions>(options =>
                 {
-                    if (!options.Items.Any(item => item.Name.Equals(ModuleName, StringComparison.OrdinalIgnoreCase)))
+                    if (!options.Modules.Contains(typeof(DefaultController)))
                     {
-                        options.Items.Add(new ModuleDetails { Name = ModuleName });
+                        options.Modules.Add(typeof(DefaultController));
                     }
                 })
                 .AddDavidHomeVirtualTextCore();

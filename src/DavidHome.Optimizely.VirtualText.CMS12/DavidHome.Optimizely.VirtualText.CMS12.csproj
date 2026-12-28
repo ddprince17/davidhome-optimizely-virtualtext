@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFrameworks></TargetFrameworks>
+        <TargetFramework>net8.0</TargetFramework>
+        <DefineConstants>$(DefineConstants);CMS12</DefineConstants>
+        <Title>DavidHome.Optimizely.VirtualText.CMS12</Title>
+        <Description>CMS 12 integration. Install the adapter matching your CMS major version.</Description>
+    </PropertyGroup>
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <Compile Include="../Adapters.Shared/**/*.cs" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+        <ProjectReference Include="../DavidHome.Optimizely.VirtualText/DavidHome.Optimizely.VirtualText.csproj" />
+        <PackageReference Include="EPiServer.CMS.UI.Core" />
+        <PackageReference Include="EPiServer.CMS.AspNetCore.Mvc" />
+        <PackageReference Include="GitVersion.MsBuild" PrivateAssets="all" />
+    </ItemGroup>
+    <ItemGroup><InternalsVisibleTo Include="DavidHome.Optimizely.VirtualText.Tests" /></ItemGroup>
+</Project>
