@@ -167,6 +167,79 @@ jobs:
             out/browser-run.log
           retention-days: 7
 
+  approve-dependencies:
+    name: Approve verified dependency updates
+    needs: [build, browser]
+    if: >-
+      github.event_name == 'pull_request' && github.repository == 'ddprince17/davidhome-optimizely-virtualtext' &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      github.event.pull_request.user.login == github.repository_owner &&
+      github.actor == github.repository_owner && github.triggering_actor == github.repository_owner &&
+      github.base_ref == 'main' && startsWith(github.head_ref, 'dependabot/codex-deps/davidhome-optimizely-virtualtext-') &&
+      !github.event.pull_request.draft
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      # No checkout and no execution of PR code with the review token.
+      - name: Verify the approved scope and review the tested commit
+        shell: python
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          import json, os, re, subprocess
+
+          with open(os.environ["GITHUB_EVENT_PATH"]) as event:
+              tested = json.load(event)["pull_request"]
+          repo = os.environ["GITHUB_REPOSITORY"]
+          sha = tested["head"]["sha"]
+          number = tested["number"]
+
+          def api(path, *args):
+              cmd = ["gh", "api", f"repos/{repo}/pulls/{path}", *args]
+              return json.loads(subprocess.check_output(cmd))
+
+          def require(ok, message):
+              if not ok:
+                  raise SystemExit(message)
+
+          def files(pr):
+              return {item["filename"] for page in api(f"{pr}/files", "--paginate", "--slurp") for item in page}
+
+          def current():
+              pr = api(number)
+              require(pr["state"] == "open" and not pr["draft"] and pr["head"]["sha"] == sha
+                      and pr["base"]["sha"] == tested["base"]["sha"] and pr["base"]["ref"] == "main"
+                      and pr["head"]["repo"]["full_name"] == repo and pr["head"]["ref"] == tested["head"]["ref"]
+                      and pr["user"]["login"] == os.environ["GITHUB_REPOSITORY_OWNER"], "PR changed since validation")
+              return pr
+
+          # The daily review pins its exact head and the original Dependabot PRs.
+          marker = re.compile(r"^<!-- davidhome-deps ([a-f0-9]{40}) ([1-9][0-9]*(?: [1-9][0-9]*)*) -->\r?$", re.M)
+          matches = marker.findall(current()["body"] or "")
+          require(len(matches) == 1 and matches[0][0] == sha, "Missing review marker for this commit")
+          sources = set(matches[0][1].split())
+          require(1 <= len(sources) <= 50, "Invalid source count")
+          changed = files(number)
+          for source in sorted(sources):
+              bot = api(source)
+              require(bot["user"]["id"] == 49699333 and bot["user"]["login"] == "dependabot[bot]"
+                      and bot["base"]["ref"] == "main" and bot["head"]["repo"]["full_name"] == repo
+                      and bot["number"] != number and bot["state"] == "open" and bot["head"]["ref"].startswith("dependabot/")
+                      and changed.intersection(files(source)), f"Unverified Dependabot source #{source}")
+
+          reviews = [r for page in api(f"{number}/reviews", "--paginate", "--slurp") for r in page]
+          require(not any(r["state"] == "CHANGES_REQUESTED" for r in reviews), "Changes requested")
+          require(marker.findall(current()["body"] or "") == matches, "Review scope changed")
+          if any(r["user"]["login"] == "github-actions[bot]" and r["state"] == "APPROVED"
+                 and r["commit_id"] == sha for r in reviews):
+              print("Already approved for this commit")
+          else:
+              review = api(f"{number}/reviews", "-f", "event=APPROVE", "-f", f"commit_id={sha}",
+                           "-f", "body=Automated dependency review. Application checks passed and the linked Dependabot sources were verified.")
+              require(review["state"] == "APPROVED" and review["commit_id"] == sha, "Review was not recorded")
+
   deploy:
     name: Publish NuGet packages
     if: github.event_name == 'push' && github.ref_type == 'branch' && !github.event.deleted
