@@ -3,7 +3,8 @@ name: CI and release
 on:
   pull_request:
   push:
-    branches: ['**']
+    # Check Dependabot pull requests without publishing packages on bot pushes.
+    branches: ['**', '!dependabot/**']
 
 permissions:
   contents: read
